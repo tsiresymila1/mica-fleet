@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:mica_fleet/core/db/app_database.dart';
@@ -148,6 +149,62 @@ void main() {
           );
       await tracker.restoreFromDatabase();
       expect(service.session, isNull);
+    },
+  );
+
+  test(
+    'deux sessions en route : l\'arrivée de l\'une ne coupe pas le suivi',
+    () async {
+      final service = _BackgroundTripService();
+      tracker = TripTracker(
+        db,
+        ensureReady: () async {},
+        backgroundService: service,
+      );
+      await db
+          .into(db.chargements)
+          .insert(
+            ChargementsCompanion.insert(
+              id: 'C2',
+              fournisseurId: 'F001',
+              dateCreation: DateTime(2026, 1, 2),
+            ),
+          );
+      await db
+          .into(db.mines)
+          .insert(MinesCompanion.insert(id: 'M1', nom: 'Mine', lat: 0, lon: 0));
+      for (final (id, session, day) in [('L1', 'C1', 1), ('L2', 'C2', 2)]) {
+        await db
+            .into(db.lots)
+            .insert(
+              LotsCompanion.insert(
+                id: id,
+                sessionId: session,
+                mineId: 'M1',
+                dateHeure: Value(DateTime(2026, 1, day)),
+              ),
+            );
+      }
+      await tracker.restoreFromDatabase();
+      expect(service.session, 'C2');
+
+      // L2 (la plus récente) arrive : L1 reste en route → suivi recalé, pas coupé.
+      await db
+          .into(db.arriveesDepot)
+          .insert(
+            ArriveesDepotCompanion.insert(
+              lotId: 'L2',
+              gpsLat: 0,
+              gpsLon: 0,
+              chauffeur: 'A',
+              numPermis: 'P',
+              numLot: '',
+              statutGps: 'valide',
+            ),
+          );
+      await tracker.restoreFromDatabase();
+      expect(service.session, 'C1');
+      expect(service.stops, 0);
     },
   );
 

@@ -98,6 +98,7 @@ Future<List<LotFilterRule>?> showLotFilters(
 ) => showModalBottomSheet<List<LotFilterRule>>(
   context: context,
   isScrollControlled: true,
+  useSafeArea: true,
   showDragHandle: true,
   builder: (_) => _LotFiltersSheet(initial),
 );
@@ -127,106 +128,117 @@ class _LotFiltersSheetState extends State<_LotFiltersSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        0,
-        16,
-        MediaQuery.viewInsetsOf(context).bottom + 16,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('Filtres', style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 4),
-            Text(
-              'Tous les critères doivent être respectés.',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 12),
-            for (final row in _rows) _ruleRow(row),
-            TextButton.icon(
-              onPressed: () => setState(
-                () => _rows.add(
-                  _Row(LotFilterField.tonnage, LotFilterOp.gte, ''),
-                ),
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          0,
+          16,
+          MediaQuery.viewInsetsOf(context).bottom + 16,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Filtres', style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 4),
+              Text(
+                'Tous les critères doivent être respectés.',
+                style: Theme.of(context).textTheme.bodySmall,
               ),
-              icon: const Icon(Icons.add),
-              label: const Text('Ajouter un critère'),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pop(context, const []),
-                    child: const Text('Réinitialiser'),
+              const SizedBox(height: 12),
+              for (final row in _rows) _ruleRow(row),
+              TextButton.icon(
+                onPressed: () => setState(
+                  () => _rows.add(
+                    _Row(LotFilterField.tonnage, LotFilterOp.gte, ''),
                   ),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: () => Navigator.pop(context, [
-                      for (final r in _rows)
-                        if (r.value.isNotEmpty)
-                          LotFilterRule(r.field, r.op, r.value),
-                    ]),
-                    child: const Text('Appliquer'),
+                icon: const Icon(Icons.add),
+                label: const Text('Ajouter un critère'),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context, const []),
+                      child: const Text('Réinitialiser'),
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () => Navigator.pop(context, [
+                        for (final r in _rows)
+                          if (r.value.isNotEmpty)
+                            LotFilterRule(r.field, r.op, r.value),
+                      ]),
+                      child: const Text('Appliquer'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
+  /// Deux rangées : le champ (+ retirer), puis l'opérateur et la valeur.
   Widget _ruleRow(_Row row) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    padding: const EdgeInsets.only(bottom: 14),
+    child: Column(
       children: [
-        Expanded(
-          flex: 5,
-          child: DropdownButtonFormField<LotFilterField>(
-            initialValue: row.field,
-            isExpanded: true,
-            decoration: const InputDecoration(isDense: true),
-            items: [
-              for (final f in LotFilterField.values)
-                DropdownMenuItem(value: f, child: Text(f.label)),
-            ],
-            onChanged: (f) => setState(() {
-              if (f == null) return;
-              row.field = f;
-              row.value = '';
-              if (!_ops(f).contains(row.op)) row.op = LotFilterOp.eq;
-            }),
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: DropdownButtonFormField<LotFilterField>(
+                initialValue: row.field,
+                isExpanded: true,
+                decoration: const InputDecoration(isDense: true),
+                items: [
+                  for (final f in LotFilterField.values)
+                    DropdownMenuItem(value: f, child: Text(f.label)),
+                ],
+                onChanged: (f) => setState(() {
+                  if (f == null) return;
+                  row.field = f;
+                  row.value = '';
+                  if (!_ops(f).contains(row.op)) row.op = LotFilterOp.eq;
+                }),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Retirer',
+              onPressed: () => setState(() => _rows.remove(row)),
+              icon: const Icon(Icons.close, size: 20),
+            ),
+          ],
         ),
-        const SizedBox(width: 6),
-        Expanded(
-          flex: 3,
-          child: DropdownButtonFormField<LotFilterOp>(
-            initialValue: row.op,
-            isExpanded: true,
-            decoration: const InputDecoration(isDense: true),
-            items: [
-              for (final o in _ops(row.field))
-                DropdownMenuItem(value: o, child: Text(o.label)),
-            ],
-            onChanged: (o) => setState(() => row.op = o ?? row.op),
-          ),
-        ),
-        const SizedBox(width: 6),
-        Expanded(flex: 5, child: _valueInput(row)),
-        IconButton(
-          tooltip: 'Retirer',
-          onPressed: () => setState(() => _rows.remove(row)),
-          icon: const Icon(Icons.close, size: 18),
+        const SizedBox(height: 8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 88,
+              child: DropdownButtonFormField<LotFilterOp>(
+                initialValue: row.op,
+                isExpanded: true,
+                decoration: const InputDecoration(isDense: true),
+                items: [
+                  for (final o in _ops(row.field))
+                    DropdownMenuItem(value: o, child: Text(o.label)),
+                ],
+                onChanged: (o) => setState(() => row.op = o ?? row.op),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(child: _valueInput(row)),
+            const SizedBox(width: 48),
+          ],
         ),
       ],
     ),

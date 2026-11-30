@@ -177,11 +177,9 @@ class _ArriveeScreenState extends ConsumerState<ArriveeScreen> {
       // relire immédiatement le statut et le score enregistrés en base.
       ref.invalidate(lotsListProvider);
 
-      // Plus aucun lot de la session en route → on arrête le suivi GPS.
-      if (resume != null) {
-        final restants = await depotRepo.lotsEnCours(resume.sessionId);
-        if (restants.isEmpty) await ref.read(tripTrackerProvider).stop();
-      }
+      // Le suivi GPS ne s'arrête que s'il ne reste aucun lot en route, toutes
+      // sessions confondues ; sinon il se recale sur les lots restants.
+      await ref.read(tripTrackerProvider).restoreFromDatabase();
 
       if (!mounted) return;
       await showAppMessage(

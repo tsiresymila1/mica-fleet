@@ -149,13 +149,24 @@ class TripTrackingService : Service(), LocationListener {
         }
     }
 
+    // Le téléphone ne porte qu'un trajet : le point est enregistré pour chaque
+    // session ayant encore un lot en route (la base fait foi), au minimum [id].
     private fun insert(id: String, point: Sample): Boolean = runCatching {
         database()?.use { db ->
-            db.execSQL(
-                "INSERT INTO trajet_points (chargement_id, lat, lon, captured_at, simule) " +
-                    "VALUES (?, ?, ?, ?, 0)",
-                arrayOf<Any>(id, point.lat, point.lon, point.seconds),
-            )
+            val sessions = linkedSetOf<String>()
+            db.rawQuery(
+                "SELECT DISTINCT l.session_id FROM lots l " +
+                    "LEFT JOIN arrivees_depot a ON a.lot_id = l.id " +
+                    "WHERE a.lot_id IS NULL AND l.remote_only = 0", null
+            ).use { c -> while (c.moveToNext()) sessions.add(c.getString(0)) }
+            if (sessions.isEmpty()) sessions.add(id)
+            for (session in sessions) {
+                db.execSQL(
+                    "INSERT INTO trajet_points (chargement_id, lat, lon, captured_at, simule) " +
+                        "VALUES (?, ?, ?, ?, 0)",
+                    arrayOf<Any>(session, point.lat, point.lon, point.seconds),
+                )
+            }
         } ?: return false
         true
     }.getOrDefault(false)

@@ -59,12 +59,16 @@ class TripTracker {
       await stop();
       return;
     }
-    if (_chargementId != null && _chargementId != id) await stop();
     await start(id);
   }
 
   Future<void> start(String chargementId) async {
-    if (_sub != null) return;
+    if (_chargementId == chargementId && isTracking) return;
+    // Autre session : on se détache de l'ancienne sans arrêter le service natif.
+    _nativeRefresh?.cancel();
+    _nativeRefresh = null;
+    await _sub?.cancel();
+    _sub = null;
     await _ensureReady();
     _chargementId = chargementId;
     final backgroundService = _backgroundService;

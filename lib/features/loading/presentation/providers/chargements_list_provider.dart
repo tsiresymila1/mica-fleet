@@ -25,6 +25,9 @@ class LotListItem {
   final String? mineLocation;
   final double? grossWeight;
   final double? netWeight;
+
+  /// Pourcentage du brut calculé par le serveur (`weighing_data.coefficient`).
+  final double? coefficient;
   const LotListItem({
     required this.id,
     required this.sessionId,
@@ -45,12 +48,11 @@ class LotListItem {
     this.mineLocation,
     this.grossWeight,
     this.netWeight,
+    this.coefficient,
   });
 
-  /// Net / brut en %, seulement si la pesée a eu lieu (brut > 0).
-  double? get netPercent => (grossWeight ?? 0) > 0 && netWeight != null
-      ? netWeight! / grossWeight! * 100
-      : null;
+  /// Vrai une fois la pesée faite (brut > 0).
+  bool get weighed => (grossWeight ?? 0) > 0 && netWeight != null;
 }
 
 String normalizeValidationStatus(String status) {
@@ -126,6 +128,7 @@ final lotsListProvider = FutureProvider.autoDispose<List<LotListItem>>((
         mineLocation: l.mineAdministrativeLocation,
         grossWeight: l.weighingGross,
         netWeight: l.weighingNet,
+        coefficient: l.weighingCoefficient,
       ),
     );
   }

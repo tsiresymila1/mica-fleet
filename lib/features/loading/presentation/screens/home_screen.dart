@@ -817,13 +817,13 @@ class _LotCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (lot.netPercent != null)
+                    if (lot.weighed)
                       Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Text(
                           'Pesée : brut ${_kg(lot.grossWeight!)} · '
                           'net ${_kg(lot.netWeight!)} '
-                          '(${NumberFormat('0.#', 'fr').format(lot.netPercent)} %)',
+                          '${lot.coefficient == null ? '' : '(${NumberFormat('0.##', 'fr').format(lot.coefficient)} %)'}',
                           style: textTheme.bodySmall?.copyWith(
                             fontSize: 10.5,
                             fontWeight: FontWeight.w700,
