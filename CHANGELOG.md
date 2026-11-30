@@ -1,3 +1,7 @@
+## v1.2.16 - 2026-11-30
+
+- fix(lint): use null-aware element in filter choices
+
 ## v1.2.15 - 2026-11-30
 
 - feat(loading): mine and depot filters use a select with = / ≠ only
