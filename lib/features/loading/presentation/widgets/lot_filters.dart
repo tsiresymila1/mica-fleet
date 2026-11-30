@@ -128,10 +128,8 @@ class _LotFiltersSheetState extends State<_LotFiltersSheet> {
   /// Valeurs distinctes présentes dans les lots (mines / dépôts).
   List<String> _choices(LotFilterField f) => {
     for (final l in widget.lots)
-      if ((f == LotFilterField.mine ? l.mineName : l.depotName) case final v?
-          when v.isNotEmpty)
-        v,
-  }.toList()..sort();
+      ?(f == LotFilterField.mine ? l.mineName : l.depotName),
+  }.where((v) => v.isNotEmpty).toList()..sort();
 
   List<LotFilterOp> _ops(LotFilterField f) =>
       f.ordered ? LotFilterOp.values : const [LotFilterOp.eq, LotFilterOp.ne];
