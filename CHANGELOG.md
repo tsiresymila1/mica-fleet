@@ -1,3 +1,7 @@
+## v1.2.15 - 2026-11-30
+
+- feat(loading): mine and depot filters use a select with = / ≠ only
+
 ## v1.2.14 - 2026-11-30
 
 - fix: keep GPS tracking across sessions, use server coefficient, safe-area filter
