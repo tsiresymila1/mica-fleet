@@ -216,7 +216,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             child: IconButton.outlined(
                               tooltip: 'Filtres',
                               onPressed: () async {
-                                final r = await showLotFilters(context, _rules);
+                                final r = await showLotFilters(
+                                  context,
+                                  _rules,
+                                  items,
+                                );
                                 if (r != null) setState(() => _rules = r);
                               },
                               icon: const Icon(Icons.filter_list),

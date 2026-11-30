@@ -7,8 +7,8 @@ enum LotFilterField {
   tonnage('Tonnage (kg)', _Kind.number),
   score('Score', _Kind.number),
   date('Date', _Kind.date),
-  mine('Mine', _Kind.text),
-  depot('Dépôt', _Kind.text),
+  mine('Mine', _Kind.choice),
+  depot('Dépôt', _Kind.choice),
   plaque('Plaque', _Kind.text),
   statut('Statut', _Kind.statut);
 
@@ -19,7 +19,7 @@ enum LotFilterField {
   bool get ordered => _kind == _Kind.number || _kind == _Kind.date;
 }
 
-enum _Kind { number, date, text, statut }
+enum _Kind { number, date, text, choice, statut }
 
 enum LotFilterOp {
   eq('='),
@@ -53,7 +53,7 @@ class LotFilterRule {
         _ => lot.tonnage,
       }, double.tryParse(value.replaceAll(',', '.'))),
       _Kind.date => _cmpDate(lot.date, DateTime.tryParse(value)),
-      _Kind.text => _cmpText(switch (field) {
+      _Kind.text || _Kind.choice => _cmpText(switch (field) {
         LotFilterField.mine => lot.mineName,
         LotFilterField.depot => lot.depotName,
         _ => lot.plate,
@@ -95,12 +95,13 @@ class LotFilterRule {
 Future<List<LotFilterRule>?> showLotFilters(
   BuildContext context,
   List<LotFilterRule> initial,
+  List<LotListItem> lots,
 ) => showModalBottomSheet<List<LotFilterRule>>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
-  builder: (_) => _LotFiltersSheet(initial),
+  builder: (_) => _LotFiltersSheet(initial, lots),
 );
 
 class _Row {
@@ -112,7 +113,8 @@ class _Row {
 
 class _LotFiltersSheet extends StatefulWidget {
   final List<LotFilterRule> initial;
-  const _LotFiltersSheet(this.initial);
+  final List<LotListItem> lots;
+  const _LotFiltersSheet(this.initial, this.lots);
 
   @override
   State<_LotFiltersSheet> createState() => _LotFiltersSheetState();
@@ -122,6 +124,14 @@ class _LotFiltersSheetState extends State<_LotFiltersSheet> {
   late final List<_Row> _rows = [
     for (final r in widget.initial) _Row(r.field, r.op, r.value),
   ];
+
+  /// Valeurs distinctes présentes dans les lots (mines / dépôts).
+  List<String> _choices(LotFilterField f) => {
+    for (final l in widget.lots)
+      if ((f == LotFilterField.mine ? l.mineName : l.depotName) case final v?
+          when v.isNotEmpty)
+        v,
+  }.toList()..sort();
 
   List<LotFilterOp> _ops(LotFilterField f) =>
       f.ordered ? LotFilterOp.values : const [LotFilterOp.eq, LotFilterOp.ne];
@@ -255,6 +265,22 @@ class _LotFiltersSheetState extends State<_LotFiltersSheet> {
           items: [
             for (final e in _statuts.entries)
               DropdownMenuItem(value: e.key, child: Text(e.value)),
+          ],
+          onChanged: (v) => setState(() => row.value = v ?? ''),
+        );
+      case _Kind.choice:
+        final options = _choices(row.field);
+        return DropdownButtonFormField<String>(
+          key: ValueKey('${row.field}-choice'),
+          initialValue: options.contains(row.value) ? row.value : null,
+          isExpanded: true,
+          decoration: const InputDecoration(isDense: true, hintText: 'Choisir'),
+          items: [
+            for (final o in options)
+              DropdownMenuItem(
+                value: o,
+                child: Text(o, overflow: TextOverflow.ellipsis),
+              ),
           ],
           onChanged: (v) => setState(() => row.value = v ?? ''),
         );
