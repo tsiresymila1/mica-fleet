@@ -1,3 +1,7 @@
+## v1.2.14 - 2026-11-30
+
+- fix: keep GPS tracking across sessions, use server coefficient, safe-area filter
+
 ## v1.2.13 - 2026-11-18
 
 - feat(loading): show mine administrative location and weighing on lot cards
