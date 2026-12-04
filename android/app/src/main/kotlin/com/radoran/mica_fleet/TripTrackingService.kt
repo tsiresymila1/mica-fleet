@@ -14,6 +14,7 @@ import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -23,6 +24,7 @@ import kotlin.math.*
 class TripTrackingService : Service(), LocationListener {
     private lateinit var locationManager: LocationManager
     private var sessionId: String? = null
+    private var wakeLock: PowerManager.WakeLock? = null
     private var anchor: Sample? = null
     private var previous: Sample? = null
     private val pending = mutableListOf<Sample>()
@@ -31,6 +33,11 @@ class TripTrackingService : Service(), LocationListener {
         super.onCreate()
         locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
         createNotificationChannel()
+        // Écran éteint, le CPU s'endort et les positions ne sont plus traitées :
+        // on le garde éveillé tant qu'un trajet est en cours.
+        wakeLock = (getSystemService(POWER_SERVICE) as PowerManager)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "mica:trip")
+            .apply { acquire() }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -71,6 +78,7 @@ class TripTrackingService : Service(), LocationListener {
 
     override fun onDestroy() {
         locationManager.removeUpdates(this)
+        wakeLock?.takeIf { it.isHeld }?.release()
         super.onDestroy()
     }
 

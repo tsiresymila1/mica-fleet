@@ -1,9 +1,12 @@
 package com.radoran.mica_fleet
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.widget.Toast
 import androidx.core.content.FileProvider
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.android.FlutterActivity
@@ -72,6 +75,7 @@ class MainActivity : FlutterActivity() {
                             result.error("invalid_session", "Session de trajet absente", null)
                         } else {
                             TripTrackingService.start(this, id)
+                            requestBackgroundLocation()
                             result.success(null)
                         }
                     }
@@ -83,5 +87,20 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    // Sans « Toujours autoriser », un service relancé par Android (app fermée,
+    // redémarrage du téléphone) affiche sa notification mais ne reçoit aucune
+    // position.
+    private fun requestBackgroundLocation() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        val permission = Manifest.permission.ACCESS_BACKGROUND_LOCATION
+        if (checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) return
+        Toast.makeText(
+            this,
+            "Choisissez « Toujours autoriser » pour suivre le trajet application fermée",
+            Toast.LENGTH_LONG,
+        ).show()
+        requestPermissions(arrayOf(permission), 7542)
     }
 }
