@@ -1,3 +1,7 @@
+## v1.2.17 - 2026-12-04
+
+- fix(trip): request background location and hold a wake lock while tracking
+
 ## v1.2.16 - 2026-11-30
 
 - fix(lint): use null-aware element in filter choices
