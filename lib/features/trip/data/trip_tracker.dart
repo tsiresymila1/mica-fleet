@@ -108,6 +108,10 @@ class TripTracker {
       foregroundNotificationConfig: const ForegroundNotificationConfig(
         notificationTitle: 'Mica — suivi du trajet',
         notificationText: 'Enregistrement du parcours en cours',
+        notificationIcon: AndroidResource(
+          name: 'radoran_traceabilite',
+          defType: 'mipmap',
+        ),
         enableWakeLock: true,
       ),
     );

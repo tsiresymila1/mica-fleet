@@ -14,7 +14,7 @@ class NotificationService {
   Future<void> init({void Function(String payload)? onTap}) async {
     tzdata.initializeTimeZones();
     tz.setLocalLocation(tz.getLocation('Indian/Antananarivo')); // Madagascar
-    const android = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const android = AndroidInitializationSettings('@mipmap/radoran_traceabilite');
     await _plugin.initialize(
       settings: const InitializationSettings(android: android),
       onDidReceiveNotificationResponse: (resp) {

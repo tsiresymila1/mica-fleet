@@ -24,6 +24,17 @@ Future<void> _refreshAndSync(ProviderContainer container) async {
   ]);
 }
 
+/// Étape de démarrage facultative : son échec est signalé, jamais bloquant.
+Future<void> _sansBloquer(Future<void> Function() etape) async {
+  try {
+    await etape();
+  } catch (error, stack) {
+    FlutterError.reportError(
+      FlutterErrorDetails(exception: error, stack: stack),
+    );
+  }
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -40,14 +51,19 @@ Future<void> main() async {
 
   // Le service Android continue sans l'UI. Au redémarrage, la base permet de
   // restaurer ou d'arrêter proprement le suivi selon les lots encore en route.
-  await container.read(tripTrackerProvider).restoreFromDatabase();
+  // GPS coupé ou permission refusée ne doit pas bloquer l'app sur le splash.
+  await _sansBloquer(
+    () => container.read(tripTrackerProvider).restoreFromDatabase(),
+  );
 
   final router = container.read(routerProvider);
 
   // Tap sur une notification de rappel → ouvre le détail du chargement.
-  await container
-      .read(notificationServiceProvider)
-      .init(onTap: (chargementId) => router.go('/detail/$chargementId'));
+  await _sansBloquer(
+    () => container
+        .read(notificationServiceProvider)
+        .init(onTap: (chargementId) => router.go('/detail/$chargementId')),
+  );
 
   // Reprend les opérations bloquées (app tuée en plein push).
   await container.read(localSyncStoreProvider).resetInFlight();
