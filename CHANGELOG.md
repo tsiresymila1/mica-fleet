@@ -1,3 +1,7 @@
+## v1.2.18 - 2026-12-10
+
+- feat(brand): rename app to Traçabilité with new icon; fix filter reset crash
+
 ## v1.2.17 - 2026-12-04
 
 - fix(trip): request background location and hold a wake lock while tracking
