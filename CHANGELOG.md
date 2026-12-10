@@ -1,3 +1,7 @@
+## v1.2.19 - 2026-12-10
+
+- fix: use the new icon in notifications and never block startup on splash
+
 ## v1.2.18 - 2026-12-10
 
 - feat(brand): rename app to Traçabilité with new icon; fix filter reset crash
