@@ -112,7 +112,7 @@ class _MicaFleetAppState extends ConsumerState<MicaFleetApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
-    title: 'Mica Fleet',
+    title: 'Traçabilité',
     debugShowCheckedModeBanner: false,
     theme: AppTheme.build(),
     routerConfig: widget.router,

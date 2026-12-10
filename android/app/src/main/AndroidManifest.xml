@@ -12,10 +12,10 @@
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <application
-        android:label="Radoran"
+        android:label="Traçabilité"
         android:name="${applicationName}"
         android:allowBackup="false"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/radoran_traceabilite">
         <service
             android:name=".TripTrackingService"
             android:enabled="true"

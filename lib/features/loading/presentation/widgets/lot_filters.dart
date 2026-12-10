@@ -171,7 +171,8 @@ class _LotFiltersSheetState extends State<_LotFiltersSheet> {
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: () => Navigator.pop(context, const []),
+                      onPressed: () =>
+                          Navigator.pop(context, const <LotFilterRule>[]),
                       child: const Text('Réinitialiser'),
                     ),
                   ),
