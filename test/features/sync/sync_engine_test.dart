@@ -375,6 +375,7 @@ void main() {
         final sessionId = submitted['session_id'] as String;
         expect(Uuid.isValidUUID(fromString: payloadId), isTrue);
         expect(Uuid.isValidUUID(fromString: sessionId), isTrue);
+        expect(submitted['local_reference'], 'MICA-2026-0007-L1');
 
         final lot = await (db.select(
           db.lots,

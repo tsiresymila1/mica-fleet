@@ -746,35 +746,38 @@ class _LotCard extends StatelessWidget {
                             ),
                           ),
                           Flexible(
-                            child: Text.rich(
-                              TextSpan(
-                                text: lot.mineName,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF525A73),
-                                ),
-                                children: [
-                                  if (lot.mineLocation?.isNotEmpty == true)
-                                    TextSpan(
-                                      text: ' · ${lot.mineLocation}',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w400,
-                                        color: AppColors.inkSoft,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                              maxLines: 2,
+                            child: Text(
+                              lot.mineName,
+                              maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: textTheme.bodySmall?.copyWith(
                                 fontSize: 11,
                                 height: 1.2,
+                                fontWeight: FontWeight.w700,
+                                color: const Color(0xFF525A73),
                               ),
                             ),
                           ),
                         ],
                       ),
                     ),
+                    if (lot.mineLocation?.isNotEmpty == true)
+                      Padding(
+                        padding: EdgeInsets.only(
+                          top: 2,
+                          left: 17,
+                          right: showStatusRail ? (compact ? 39 : 46) : 0,
+                        ),
+                        child: Text(
+                          lot.mineLocation!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: textTheme.bodySmall?.copyWith(
+                            fontSize: 11,
+                            height: 1.2,
+                          ),
+                        ),
+                      ),
                     Container(
                       margin: EdgeInsets.only(top: compact ? 8 : 9),
                       padding: const EdgeInsets.only(top: 8),

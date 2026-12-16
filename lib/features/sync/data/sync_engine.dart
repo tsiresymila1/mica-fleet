@@ -503,7 +503,8 @@ class SyncEngine {
 
     final payload = Map<String, dynamic>.from(op.payload)
       ..['id'] = payloadId
-      ..['session_id'] = sessionId;
+      ..['session_id'] = sessionId
+      ..['local_reference'] ??= op.entityId;
     await (db.update(db.syncQueue)..where((t) => t.opId.equals(op.opId))).write(
       SyncQueueCompanion(payload: Value(jsonEncode(payload))),
     );

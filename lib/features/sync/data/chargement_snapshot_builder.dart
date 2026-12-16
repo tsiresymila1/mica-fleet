@@ -137,6 +137,8 @@ class LotSnapshotBuilder {
       // Identifiants d'intégration UUID. Les références MICA restent locales.
       'id': payloadUuid,
       'session_id': sessionUuid,
+      // Référence locale affichée sur la carte (MICA-AAAA-XXXX-Ln).
+      'local_reference': lotId,
       'supplier_id': session.fournisseurId,
       if (lot.photoSchemaVersion < 3) 'lot_reference': session.lotReference,
       'photo_schema_version': lot.photoSchemaVersion,
