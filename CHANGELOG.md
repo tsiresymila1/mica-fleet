@@ -1,3 +1,7 @@
+## v1.2.20 - 2026-12-16
+
+- feat: send local lot reference as local_reference; show mine address on its own line
+
 ## v1.2.19 - 2026-12-10
 
 - fix: use the new icon in notifications and never block startup on splash
